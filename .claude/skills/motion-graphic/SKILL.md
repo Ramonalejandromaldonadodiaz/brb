@@ -31,11 +31,11 @@ Dos proyectos de referencia en este repo, úsalos como plantilla (copia la carpe
 6. **Música:** `render/soundtrack.py` (numpy, sin samples con derechos): pad + bajo + batería a 120 BPM + efectos sincronizados a `cues`. No se puede escuchar: valida con espectrograma, bandas y `ffmpeg ebur128`. Normaliza a -14 LUFS / -1.5 dBTP (loudnorm en dos pasadas) y exporta MP3 para la composición.
 7. **Validar:** `npx hyperframes check .` — corrige errores reales (detectó un módulo negativo que rompía un cuadro); marca capas decorativas con `data-layout-ignore` y la viñeta con `data-layout-allow-occlusion`.
 8. **Render:** `npx hyperframes render -o out/video-9x16.mp4 --quality delivery --fps 30 --workers 4` (~2.5 min para 30 s).
-9. **QA del MP4:** extrae cuadros con ffmpeg y míralos; confirma 1080×1920, 30 fps, duración, audio -14 LUFS.
+9. **QA del MP4:** usa la skill `verify` (revisión técnica, QR y hoja de cuadros) y mira los cuadros.
 10. **Entregables:** MP4 principal, versión WhatsApp (`scale=720:1280`, CRF 22, < 16 MB), portada PNG (último cuadro). Commit + push; enviar archivos y links raw de GitHub.
 
 ## Entorno (contenedor en la nube)
-- Chromium ya instalado: `export PRODUCER_HEADLESS_SHELL_PATH=/opt/pw-browsers/chromium_headless_shell-1194/chrome-linux/headless_shell` (no descargar Chrome). Playwright global sirve para cuadros de revisión.
+- Chromium ya instalado: `export PRODUCER_HEADLESS_SHELL_PATH=/opt/pw-browsers/chromium_headless_shell` (no descargar Chrome). Playwright global sirve para cuadros de revisión.
 - `npx hyperframes telemetry disable` antes de usarlo. `HYPERFRAMES_SKIP_SKILLS=1` en `init`.
 - Chromium headless no reproduce AAC: el audio de la composición va en MP3/WAV.
 
