@@ -1,0 +1,38 @@
+===== ESPAÑOL (cabecera.html) =====
+
+--- Computadora: BUSCA
+        <li><a class="n3-dir" href="/#casos" data-cta="nav-casos">Casos</a></li>
+
+--- SUSTITUYE POR
+        <li class="n3-sub"><a class="n3-dir" href="/#casos" data-cta="nav-casos" aria-haspopup="true">Casos <span aria-hidden="true">▾</span></a>
+          <ul class="n3-drop">
+            <li><a href="/casos-de-exito/nye-staffing/" data-cta="nav-caso-nye"><b>NYE Staffing</b><small>Personal para eventos en EE. UU.</small></a></li>
+            <li><a href="/casos-de-exito/" data-cta="nav-casos-todos"><b>Ver todos los casos</b></a></li>
+          </ul></li>
+
+--- Celular: BUSCA
+    <a class="n3-ov-link" href="/#casos" data-cta="menu-casos">Casos</a>
+
+--- SUSTITUYE POR
+    <a class="n3-ov-link" href="/#casos" data-cta="menu-casos">Casos</a>
+    <a class="n3-ov-link n3-ov-sub" href="/casos-de-exito/nye-staffing/" data-cta="menu-caso-nye">NYE Staffing</a>
+
+===== INGLÉS (referencia) =====
+
+--- Computadora: BUSCA
+        <li><a class="n3-dir" href="/en/#casos" data-cta="nav-casos">Case studies</a></li>
+
+--- SUSTITUYE POR
+        <li class="n3-sub"><a class="n3-dir" href="/en/#casos" data-cta="nav-casos" aria-haspopup="true">Case studies <span aria-hidden="true">▾</span></a>
+          <ul class="n3-drop">
+            <li><a href="/en/case-studies/nye-staffing/" data-cta="nav-caso-nye"><b>NYE Staffing</b><small>Event staffing in the U.S.</small></a></li>
+            <li><a href="/en/case-studies/" data-cta="nav-casos-todos"><b>All case studies</b></a></li>
+          </ul></li>
+
+--- Celular: BUSCA
+    <a class="n3-ov-link" href="/en/#casos" data-cta="menu-casos">Case studies</a>
+
+--- SUSTITUYE POR
+    <a class="n3-ov-link" href="/en/#casos" data-cta="menu-casos">Case studies</a>
+    <a class="n3-ov-link n3-ov-sub" href="/en/case-studies/nye-staffing/" data-cta="menu-caso-nye">NYE Staffing</a>
+
