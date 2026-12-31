@@ -29,7 +29,7 @@ float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*vn(p);p=mat2(1.6,1.2
 /* ───────── oro ─────────
    Bloques procedurales: cada placa tiene su inclinación, pulido y tono, así el reflejo se quiebra
    de una a otra como en metal real. Las UV van en metros. */
-const ORO = new THREE.Color(1.0, 0.71, 0.27);
+const ORO = new THREE.Color(1.0, 0.74, 0.30);
 function oro({ bw = 2, bh = 1, inclina = 0.03, rug = 0.2, junta = 0.025, relieve = null, lado = THREE.FrontSide } = {}) {
   const m = new THREE.MeshStandardMaterial({ color: ORO, metalness: 1, roughness: rug, side: lado });
   if (relieve) { m.normalMap = relieve.n; m.map = relieve.m; m.normalScale.set(1.1, 1.1); }
@@ -49,10 +49,10 @@ function oro({ bw = 2, bh = 1, inclina = 0.03, rug = 0.2, junta = 0.025, relieve
         float r1=hh(bid+.5),r2=hh(bid+17.3),r3=hh(bid+41.9);
         float cerca=clamp(.12/aa,0.,1.);
         float mancha=fbm(vM*.55+r1*9.);
-        diffuseColor.rgb*=mix(1.,mix(.22,1.,bj),lejos)*(.86+.2*r3);
-        diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.,.86,.68),smoothstep(.45,.8,mancha)*.45);`)
+        diffuseColor.rgb*=mix(1.,mix(.22,1.,bj),lejos)*(.93+.09*r3);
+        diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.,.86,.68),smoothstep(.45,.8,mancha)*.25);`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-        roughnessFactor=clamp(roughnessFactor*(.7+.6*r2)+smoothstep(.4,.85,mancha)*.16+(1.-bj)*.3*lejos,.06,1.);`)
+        roughnessFactor=clamp(roughnessFactor*(.82+.36*r2)+smoothstep(.4,.85,mancha)*.16+(1.-bj)*.3*lejos,.06,1.);`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         {vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition);vec2 ux=dFdx(vM),uy=dFdy(vM);
         float dt=ux.x*uy.y-ux.y*uy.x; if(abs(dt)>1e-12){
@@ -76,9 +76,14 @@ function bloque(w, h, d, arriba = 1, arribaD = arriba) {
   }
   g.computeVertexNormals(); return g;
 }
-function piramide(b, h) { // b = media base
+function piramide(b, h, vano) { // b = media base
   const P = [], U = [], ap = Math.hypot(b, h), E = [[-b, b], [b, b], [b, -b], [-b, -b]];
-  for (let i = 0; i < 4; i++) {
+  if (vano) { // cara frontal con el hueco de la puerta
+    const [m, alto] = vano, q = new THREE.Shape([[0, 0], [b - m, 0], [b - m, alto], [b + m, alto], [b + m, 0], [2 * b, 0], [b, ap]].map((v) => new THREE.Vector2(...v)));
+    const g = new THREE.ShapeGeometry(q).toNonIndexed().attributes.position;
+    for (let i = 0; i < g.count; i++) { const u = g.getX(i), v = g.getY(i); P.push(u - b, v * h / ap, b - v * b / ap); U.push(u, v); }
+  }
+  for (let i = vano ? 1 : 0; i < 4; i++) {
     const a = E[i], c = E[(i + 1) % 4];
     P.push(a[0], 0, a[1], c[0], 0, c[1], 0, h, 0); U.push(i * 300, 0, i * 300 + 2 * b, 0, i * 300 + b, ap);
   }
@@ -126,12 +131,12 @@ function cielo(env) {
       vec2 q=r.xz/(r.y+.13);float n=fbm(q*vec2(.55,1.25)+3.);n=smoothstep(.47,.82,n+fbm(q*3.)*.16)*smoothstep(.015,.14,r.y);
       vec3 nube=mix(vec3(.5,.22,.2),vec3(1.5,.72,.3),pow(s*.5+.5,2.)*.75+.12);c=mix(c,nube,n*.78);
       float e=step(.9975,hh(floor(r.xz/(r.y+.4)*260.)))*smoothstep(.4,.85,r.y)*(1.-n);c+=e*.7*(1.-uE);
-      c+=vec3(9.,5.6,2.6)*smoothstep(.9992,.9997,dot(r,uS))*(1.+uE*4.);
+      c+=vec3(9.,5.6,2.6)*smoothstep(.9992,.9997,dot(r,uS))*(1.-uE*.6);
       if(uE>.5){ // entorno para el oro: cenit cálido y una gran nube encendida detrás del visitante
         c=mix(c,c*vec3(1.5,1.1,.75)+vec3(.2,.12,.05),smoothstep(.2,.8,y));
         float k=max(dot(r,normalize(vec3(-.12,.93,.34))),0.);c+=vec3(1.9,1.22,.62)*smoothstep(.86,.995,k+(fbm(q*2.)-.5)*.12);
-        c=mix(c,vec3(.42,.24,.12),smoothstep(.0,-.05,r.y));}
-      gl_FragColor=vec4(c,1.);}` }));
+        c=mix(c,vec3(.42,.24,.12),smoothstep(.0,-.05,r.y));c=pow(max(c,0.),vec3(1.5))*.8;c=mix(vec3(dot(c,vec3(.3,.55,.15)))*vec3(1.08,1.,.86),c,.38)*1.12;}
+      if(uE<.5){c=pow(c,vec3(1.22))*.74;c=mix(vec3(dot(c,vec3(.3,.55,.15))),c,.86);}gl_FragColor=vec4(c,1.);}` }));
 }
 function texRuidoAgua() {
   const S = 256, d = new Uint8Array(S * S * 4), w = 2 * Math.PI / S, O = [[3, 1, 1], [-2, 5, .8], [7, -4, .5], [-9, -7, .4], [13, 5, .25], [4, 15, .25], [-17, 9, .15]];
@@ -142,13 +147,18 @@ function texRuidoAgua() {
   const t = new THREE.DataTexture(d, S, S); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t;
 }
 let agua, aguaVR;
-function exterior(pmrem, relieve) {
-  const s = new THREE.Scene(); s.add(cielo(false)); s.fog = new THREE.Fog(0xc07048, 160, 1000);
-  const e = new THREE.Scene(); e.add(cielo(true)); s.environment = pmrem.fromScene(e, 0.004).texture; s.environmentIntensity = 1.15;
+function estatua(buf) {
+  const c = new Uint32Array(buf, 0, 2), b = new Float32Array(buf, 8, 6), nv = c[0], q = new Uint16Array(buf, 32, nv * 3), ix = new Uint16Array(buf.slice(32 + nv * 6, 32 + nv * 6 + c[1] * 2)), oc = new Uint8Array(buf, 32 + nv * 6 + c[1] * 2, nv);
+  const p = new Float32Array(nv * 3), k = new Float32Array(nv * 3); for (let i = 0; i < nv * 3; i++) { p[i] = b[i % 3] + q[i] / 65535 * b[3 + i % 3]; k[i] = Math.pow(oc[Math.floor(i / 3)] / 255, [1.1, 1.35, 1.7][i % 3]); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('color', new THREE.BufferAttribute(k, 3)); g.setIndex(new THREE.BufferAttribute(ix, 1)); g.computeVertexNormals(); return g;
+}
+function exterior(pmrem, relieve, colosos) {
+  const s = new THREE.Scene(); s.add(cielo(false)); s.fog = new THREE.Fog(0x7d4a35, 200, 1300);
+  const e = new THREE.Scene(); e.add(cielo(true)); s.environment = pmrem.fromScene(e, 0.004).texture; s.environmentIntensity = .95;
 
-  const sol = new THREE.DirectionalLight(0xffb066, 4.2); sol.position.copy(SOL).multiplyScalar(320); sol.target.position.set(0, 0, 40); s.add(sol, sol.target);
+  const sol = new THREE.DirectionalLight(0xffdcae, 1.9); sol.position.copy(SOL).multiplyScalar(320); sol.target.position.set(0, 0, 40); s.add(sol, sol.target);
   sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048); const c = sol.shadow.camera; c.left = -190; c.right = 190; c.top = 150; c.bottom = -150; c.near = 10; c.far = 760; sol.shadow.bias = -.0006; sol.shadow.normalBias = .4;
-  const destello = new THREE.DirectionalLight(0xffcf86, 1.5); destello.position.set(-60, 320, 120); s.add(destello);
+  const destello = new THREE.DirectionalLight(0xffe0b0, .16); destello.position.set(-60, 320, 120); s.add(destello);
 
   // desierto
   const g = new THREE.PlaneGeometry(1900, 1900, 260, 260); g.rotateX(-Math.PI / 2); const p = g.attributes.position;
@@ -158,7 +168,7 @@ function exterior(pmrem, relieve) {
     p.setY(i, k * (a * 26 + b * b * 13 - 8) - .06 - (1 - k) * (Math.abs(x) < 9.5 && z > 68 && z < 192 ? 3 : 0));
   }
   g.computeVertexNormals();
-  const arena = new THREE.MeshStandardMaterial({ color: 0xc98a4e, roughness: 1, envMapIntensity: .55 });
+  const arena = new THREE.MeshStandardMaterial({ color: 0xb08a5c, roughness: 1, envMapIntensity: .32 });
   arena.onBeforeCompile = (h) => {
     h.vertexShader = h.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=position;');
     h.fragmentShader = h.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;' + GLSL_RUIDO)
@@ -173,9 +183,9 @@ function exterior(pmrem, relieve) {
   malla(g, arena, 0, 0, 0, s).receiveShadow = true;
 
   // la gran pirámide y sus dos hermanas
-  const B = 60, H = 76, piel = oro({ bw: 3.1, bh: 1.55, inclina: .034, rug: .2, junta: .035 });
-  const G = malla(piramide(B, H), piel, 0, 0, 0, s); G.castShadow = true;
-  const lejos = oro({ bw: 3.4, bh: 1.7, inclina: .04, rug: .26, junta: .04 });
+  const B = 60, H = 76, piel = oro({ bw: 3.1, bh: 1.55, inclina: .011, rug: .17, junta: .03 });
+  const G = malla(piramide(B, H, [3.4, 11.4]), piel, 0, 0, 0, s); G.castShadow = true;
+  const lejos = oro({ bw: 3.4, bh: 1.7, inclina: .014, rug: .22, junta: .04 });
   malla(piramide(44, 56), lejos, -205, 0, -190, s); malla(piramide(34, 43), lejos, 190, 0, -230, s);
   const punta = malla(piramide(B * .062, H * .062), new THREE.MeshStandardMaterial({ color: 0xffd27a, metalness: 1, roughness: .08, emissive: 0xffa640, emissiveIntensity: 1.7 }), 0, H * .9395, 0, s);
   const haz = malla(new THREE.CylinderGeometry(5, .5, 190, 32, 1, true), new THREE.ShaderMaterial({
@@ -187,6 +197,7 @@ function exterior(pmrem, relieve) {
   const plaza = oro({ bw: 2.4, bh: 2.4, inclina: .012, rug: .34, junta: .03 }); plaza.color.set(0xb98a4a);
   const suelo = (w, d, x, z) => { const o = malla(bloque(w, .5, d), plaza, x, .02, z, s); o.receiveShadow = true; };
   suelo(17, 120, -17.5, 130); suelo(17, 120, 17.5, 130); suelo(52, 14, 0, 63.2); suelo(52, 22, 0, 201);
+  const fino = new THREE.MeshStandardMaterial({ color: ORO, metalness: 1, roughness: .19 });
   const borde = oro({ bw: 2.2, bh: 1, rug: .16, inclina: .02 });
   [[-9.3, 130, .7, 120], [9.3, 130, .7, 120], [0, 70.3, 19.3, .7], [0, 189.8, 19.3, .7]].forEach(([x, z, w, d]) => { const o = malla(bloque(w, .75, d), borde, x, .1, z, s); o.castShadow = true; });
   const ag = new THREE.PlaneGeometry(18.2, 119);
@@ -196,7 +207,7 @@ function exterior(pmrem, relieve) {
 
   // obeliscos
   const ob = oro({ bw: 9, bh: 9, inclina: 0, rug: .17, junta: .0, relieve: relieve(3.2, 6.4) });
-  for (const z of [84, 112, 140, 168]) for (const x of [-17, 17]) {
+  for (const z of [98, 126, 154, 182]) for (const x of [-17, 17]) {
     malla(bloque(3.4, 1.3, 3.4, .94), borde, x, .85, z, s).castShadow = true;
     malla(bloque(1.9, 13, 1.9, .66), ob, x, 8, z, s).castShadow = true;
     malla(piramide(.63, 1.5), borde, x, 14.5, z, s).castShadow = true;
@@ -206,22 +217,25 @@ function exterior(pmrem, relieve) {
   const P = new THREE.Group(); P.position.z = 60; s.add(P); const jer = oro({ bw: 40, bh: 40, inclina: 0, rug: .2, junta: 0, relieve: relieve(7, 7) });
   for (const x of [-7.4, 7.4]) {
     malla(bloque(8, 15, 11, .86, .84), jer, x, 7.5, -2.5, P).castShadow = true;
-    malla(bloque(7.6, 1.1, 10, 1.1, 1.08), borde, x, 15.5, -2.5, P).castShadow = true;
+    malla(bloque(7.6, 1.1, 10, 1.1, 1.08), fino, x, 15.5, -2.5, P).castShadow = true;
   }
-  malla(bloque(8, 3, 9), borde, 0, 10.4, -3, P); malla(bloque(8.4, .8, 9.8, 1.06), borde, 0, 12.3, -3, P);
-  const disco = malla(new THREE.SphereGeometry(.95, 40, 24), new THREE.MeshStandardMaterial({ color: 0xffc860, metalness: 1, roughness: .1, emissive: 0xff8a20, emissiveIntensity: .75 }), 0, 10.5, 1.5, P); disco.scale.z = .45;
+  malla(bloque(8, 3, 9), fino, 0, 10.4, -3, P); malla(bloque(8.4, .8, 9.8, 1.06), fino, 0, 12.3, -3, P);
+  const disco = malla(new THREE.SphereGeometry(.95, 40, 24), new THREE.MeshStandardMaterial({ color: 0xffc860, metalness: 1, roughness: .1, emissive: 0xff9a20, emissiveIntensity: .12 }), 0, 10.5, 1.5, P); disco.scale.z = .45;
   for (const l of [-1, 1]) for (let f = 0; f < 3; f++) for (let i = 0; i < 8 - f; i++) { // alas del disco solar
-    const a = malla(bloque(.3, .78 - f * .1, .12, .8), borde, l * (1.05 + i * .33), 10.75 - f * .42 + i * .025, 1.6 + (2 - f) * .07, P); a.rotation.z = l * (.12 + i * .045);
+    const a = malla(bloque(.3, .78 - f * .1, .12, .8), fino, l * (1.05 + i * .33), 10.75 - f * .42 + i * .025, 1.6 + (2 - f) * .07, P); a.rotation.z = l * (.12 + i * .045);
   }
   const hueco = new THREE.MeshStandardMaterial({ color: 0x3a2410, roughness: .7, metalness: .6, side: THREE.BackSide, envMapIntensity: .12 });
   malla(new THREE.BoxGeometry(6.6, 9.2, 16), hueco, 0, 4.4, -6.4, P);
-  const fondo = malla(new THREE.PlaneGeometry(6.6, 9.2), new THREE.ShaderMaterial({ vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1);}', fragmentShader: 'varying vec2 v;void main(){float d=length((v-vec2(.5,.3))*vec2(1.5,1.1));gl_FragColor=vec4(mix(vec3(1.5,.66,.17),vec3(.05,.02,.005),smoothstep(0.,.75,d)),1.);}' }), 0, 4.4, -13.6, P);
-  const luz = new THREE.PointLight(0xff9a3c, 260, 40, 1.8); luz.position.set(0, 4, -5); P.add(luz);
-  for (const x of [-4.9, 4.9]) {
+  const fondo = malla(new THREE.PlaneGeometry(6.6, 9.2), new THREE.ShaderMaterial({ vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1);}', fragmentShader: 'varying vec2 v;void main(){float d=length((v-vec2(.5,.3))*vec2(1.5,1.1));gl_FragColor=vec4(mix(vec3(1.15,.6,.18),vec3(.05,.02,.005),smoothstep(0.,.75,d)),1.);}' }), 0, 4.4, -13.6, P);
+  const luz = new THREE.PointLight(0xffc27a, 34, 34, 1.8); luz.position.set(0, 4, -5); P.add(luz);
+  for (const x of [-12.4, 12.4]) {
     malla(perfil([[0, 0], [.75, 0], [.6, .2], [.2, .5], [.17, 1.5], [.3, 1.7], [.85, 2.2], [.8, 2.2], [0, 1.9]]), borde, x, .2, 6.6, P).castShadow = true;
     const f = fuego(1.9, 2.9); f.position.set(x, 2.1, 6.6); P.add(f);
-    const l = new THREE.PointLight(0xff8a30, 160, 30, 1.8); l.position.set(x, 4, 7.4); P.add(l); relojes.push((t) => (l.intensity = 150 + 40 * ruido(t * 7, x * 5)));
+    const l = new THREE.PointLight(0xffc27a, 20, 30, 1.8); l.position.set(x * .97, 4.4, 8.6); P.add(l); relojes.push((t) => (l.intensity = 16 + 10 * ruido(t * 7, x * 5)));
   }
+  // colosos sentados: él a la izquierda, ella a la derecha
+  const est = new THREE.MeshStandardMaterial({ color: ORO, metalness: 1, roughness: .23, vertexColors: true });
+  colosos.forEach((g, i) => { const x = i ? 7.7 : -7.7; const e = malla(g, est, x, 1.75, 6.2, P); e.castShadow = e.receiveShadow = true; malla(bloque(4.3, 1.5, 6.4, .97), borde, x, .8, 6.4, P).castShadow = true; });
   relojes.push((t) => (punta.material.emissiveIntensity = 1.6 + .35 * Math.sin(t * 1.3)));
   return s;
 }
@@ -233,7 +247,7 @@ function interior(pmrem, renderer, relieve, foto, textos) {
   const s = new THREE.Scene(); s.background = new THREE.Color(0x050302); s.fog = new THREE.Fog(0x140a04, 14, 70);
   const muro = oro({ bw: 60, bh: 60, inclina: 0, rug: .3, junta: 0, relieve: relieve(5.4, 5.4), lado: THREE.DoubleSide });
   const placa = oro({ bw: 2.2, bh: 1.1, inclina: .03, rug: .24, junta: .02 }), liso = oro({ bw: 40, bh: 40, inclina: 0, rug: .17, junta: 0 });
-  const techo = oro({ bw: 2.4, bh: 1.2, inclina: .035, rug: .3, junta: .02, lado: THREE.DoubleSide });
+  const techo = oro({ bw: 2.4, bh: 1.2, inclina: .013, rug: .26, junta: .02, lado: THREE.DoubleSide });
   const piedra = new THREE.MeshStandardMaterial({ color: 0x0d0b0b, roughness: .16, metalness: .25 });
   piedra.onBeforeCompile = (h) => {
     h.vertexShader = h.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vM;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvM=uv;');
@@ -285,7 +299,7 @@ function interior(pmrem, renderer, relieve, foto, textos) {
   let tam = 92; do x.font = `500 ${tam--}px "Cormorant Garamond"`; while (x.measureText(textos.dedicatoria).width > 1900 && tam > 40);
   x.fillText(textos.dedicatoria, 1024, 150); x.font = '46px Cinzel'; x.fillStyle = '#e0ae58'; x.fillText(textos.firma.toUpperCase(), 1024, 285);
   const ct = new THREE.CanvasTexture(cv); ct.colorSpace = THREE.SRGBColorSpace; ct.anisotropy = 8;
-  const cw = Math.max(w, 4.6), cy = -h / 2 - 1.12; malla(bloque(cw + .3, cw * .1875 + .16, .12), liso, 0, cy, .0, M); malla(bloque(cw + .1, cw * .1875 - .02, .14), piedra, 0, cy, .02, M);
+  const cw = Math.max(w, 4.6), cy = -h / 2 - 1.12; malla(bloque(cw + .3, cw * .1875 + .16, .12), liso, 0, cy, .0, M); malla(bloque(cw + .1, cw * .1875 - .02, .14), new THREE.MeshStandardMaterial({ color: 0x0a0808, roughness: .35 }), 0, cy, .02, M);
   malla(new THREE.PlaneGeometry(cw, cw * .1875), new THREE.MeshBasicMaterial({ map: ct, transparent: true }), 0, cy, .1, M);
 
   // antorchas
@@ -293,24 +307,24 @@ function interior(pmrem, renderer, relieve, foto, textos) {
     const g = new THREE.Group(); g.position.set(x, y, z); s.add(g);
     malla(perfil([[0, -.9], [.05, -.85], [.07, -.2], [.2, .02], [.17, .02], [0, -.08]], 20), liso, 0, 0, 0, g); malla(new THREE.BoxGeometry(.4, .07, .07), liso, l * .18, -.45, 0, g); const f = fuego(.62, 1.05, .85); f.position.y = -.06; g.add(f);
   };
-  const punto = (x, y, z, i, d) => { const p = new THREE.PointLight(0xff9440, i, d, 1.7); p.position.set(x, y, z); s.add(p); const f = azar() * 90; relojes.push((t) => (p.intensity = i * (.82 + .36 * ruido(t * 6 + f, f)))); };
+  const punto = (x, y, z, i, d) => { const p = new THREE.PointLight(0xffcf96, i, d, 1.7); p.position.set(x, y, z); s.add(p); const f = azar() * 90; relojes.push((t) => (p.intensity = i * (.82 + .36 * ruido(t * 6 + f, f)))); };
   for (const zz of [-7, -13, -19, -25]) for (const l of [-1, 1]) antorcha(l * 2.25, 2.75, zz, l);
-  punto(0, 3.4, -6, 34, 15); punto(0, 3.4, -15, 34, 15); punto(0, 3.4, -24, 34, 15);
+  punto(0, 3.4, -6, 3.6, 15); punto(0, 3.4, -15, 3.6, 15); punto(0, 3.4, -24, 3.6, 15);
   for (const [a, b] of [[-10.3, -37], [10.3, -37], [-10.3, -43], [10.3, -43]]) antorcha(a, 3.4, b, Math.sign(a));
-  punto(-8.6, 4, -40, 75, 24); punto(8.6, 4, -40, 75, 24);
+  punto(-8.6, 4, -40, 11, 24); punto(8.6, 4, -40, 11, 24);
   // luz del vértice
-  const cen = new THREE.SpotLight(0xffe2b0, 0, 40, .34, .8, 1.2); cen.position.set(0, 20.5, -40); cen.target.position.set(0, y - .5, z); s.add(cen, cen.target);
-  const rel = new THREE.PointLight(0xffc982, 0, 14, 1.5); rel.position.set(0, y + .3, z + 3.4); s.add(rel);
+  const cen = new THREE.SpotLight(0xfff0d4, 0, 40, .34, .8, 1.2); cen.position.set(0, 20.5, -40); cen.target.position.set(0, y - .5, z); s.add(cen, cen.target);
+  const rel = new THREE.PointLight(0xffe6c4, 0, 14, 1.5); rel.position.set(0, y + .3, z + 3.4); s.add(rel);
   const rayo = (de, a, r0, r1, f) => {
     const lg = de.distanceTo(a), g = new THREE.CylinderGeometry(r0, r1, lg, 48, 1, true), o = malla(g, new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { uT, k: revela, f: { value: f } },
       vertexShader: 'varying vec2 v;varying vec3 n,e;void main(){v=uv;n=normalize(normalMatrix*normal);vec4 p=modelViewMatrix*vec4(position,1);e=normalize(-p.xyz);gl_Position=projectionMatrix*p;}',
-      fragmentShader: `varying vec2 v;varying vec3 n,e;uniform float uT,k,f;${GLSL_RUIDO}void main(){float a=pow(abs(dot(normalize(n),e)),2.6);a*=smoothstep(0.,.35,v.y)*(.65+.5*vn(vec2(v.x*26.,uT*.12)))*(.35+.65*k)*f;gl_FragColor=vec4(vec3(1.,.8,.5)*a,1.);}` }), 0, 0, 0, s);
+      fragmentShader: `varying vec2 v;varying vec3 n,e;uniform float uT,k,f;${GLSL_RUIDO}void main(){float a=pow(abs(dot(normalize(n),e)),2.6);a*=smoothstep(0.,.35,v.y)*(.65+.5*vn(vec2(v.x*26.,uT*.12)))*(.35+.65*k)*f*smoothstep(.12,.5,v.y);gl_FragColor=vec4(vec3(1.,.8,.5)*a,1.);}` }), 0, 0, 0, s);
     o.position.copy(de).lerp(a, .5); o.quaternion.setFromUnitVectors(V(0, 1, 0), de.clone().sub(a).normalize());
   };
-  rayo(V(0, 21.6, -40), V(0, y - .4, z + .4), .25, Math.max(w, h) * .62, .16);
+  rayo(V(0, 21.6, -40), V(0, y - .4, z + .4), .25, Math.max(w, h) * .5, .13);
   const ojo = malla(new THREE.SphereGeometry(.4, 24, 16), new THREE.MeshBasicMaterial({ color: new THREE.Color(5, 3.8, 2.2) }), 0, 21.2, -40, s);
-  relojes.push(() => { cen.intensity = revela.value * 420; rel.intensity = revela.value * 26; });
+  relojes.push(() => { cen.intensity = revela.value * 34; rel.intensity = revela.value * 1.6; });
 
   // entorno: el propio recinto se refleja en su oro
   const eq = new THREE.HemisphereLight(0xffc070, 0x3a1c08, 2.2); s.add(eq);
@@ -327,7 +341,7 @@ function interior(pmrem, renderer, relieve, foto, textos) {
     vertexShader: 'uniform float uT,uP;varying float a;void main(){vec3 p=position;p.y=mod(p.y-uT*.09,14.);p.x+=sin(uT*.3+p.z*3.)*.4;a=.35+.65*sin(uT*1.4+p.x*9.)*sin(uT*.7+p.z*5.);vec4 q=modelViewMatrix*vec4(p,1);gl_PointSize=min(uP*.028/-q.z,9.);gl_Position=projectionMatrix*q;}',
     fragmentShader: 'varying float a;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(vec3(1.,.72,.34)*smoothstep(.5,0.,d)*max(a,0.)*.55,1.);}' })); po.frustumCulled = false; s.add(po);
   const LN = 90, lg = new THREE.PlaneGeometry(.075, .1, 2, 2); { const p = lg.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.pow(p.getX(i) * 14, 2) * .03); lg.computeVertexNormals(); }
-  const la = new THREE.InstancedMesh(lg, new THREE.MeshStandardMaterial({ color: ORO, metalness: 1, roughness: .2, side: THREE.DoubleSide }), LN), dl = Array.from({ length: LN }, () => [(azar() - .5) * 13, azar() * 11, -34 - azar() * 14, azar() * 6, .25 + azar() * .3]), ob = new THREE.Object3D();
+  const la = new THREE.InstancedMesh(lg, new THREE.MeshStandardMaterial({ color: ORO, metalness: 1, roughness: .2, side: THREE.DoubleSide }), LN), dl = Array.from({ length: LN }, () => [(azar() < .5 ? -1 : 1) * (3.9 + azar() * 4.5), azar() * 11, -34 - azar() * 14, azar() * 6, .25 + azar() * .3]), ob = new THREE.Object3D();
   la.frustumCulled = false; s.add(la); relojes.push((t) => { dl.forEach(([a, b, c, f, v], i) => { ob.position.set(a + Math.sin(t * .8 + f) * .5, 11 - ((b + t * v) % 11), c); ob.rotation.set(t * 1.3 + f, t * .9 + f * 2, f); ob.scale.setScalar(revela.value + .001); ob.updateMatrix(); la.setMatrixAt(i, ob.matrix); }); la.instanceMatrix.needsUpdate = true; });
   return s;
 }
@@ -337,8 +351,9 @@ const CORTE = 25, FIN = 50;
 const RUTA_A = [[0, [-150, 20, 236], [6, 30, 0]], [6, [-92, 13, 222], [0, 31, 0]], [12, [-10, 4.2, 190], [0, 31, 0]], [18, [0, 2.7, 128], [0, 22, 20]], [22, [0, 2.6, 84], [0, 9, 50]], [CORTE, [0, 2.6, 58], [0, 4.5, 40]]];
 let RUTA_B;
 function rutaInterior(cam) {
-  const f = THREE.MathUtils.degToRad(cam.fov) / 2, alto = FOTO.h + 3.0, ancho = Math.max(FOTO.w + 1.3, 4.9);
-  const d = Math.min(Math.max(alto / 2 / Math.tan(f), ancho / 2 / Math.tan(f) / cam.aspect) * 1.06, 19), zf = FOTO.z + d, yf = FOTO.y - .55;
+  RUTA_A[4][1][2] = cam.aspect < 1 ? 103 : 84; // en vertical se aleja para que quepan las dos estatuas
+  const f = THREE.MathUtils.degToRad(cam.fov) / 2, alto = FOTO.h + 4.3, ancho = Math.max(FOTO.w + 1.3, 4.9);
+  const d = Math.min(Math.max(alto / 2 / Math.tan(f), ancho / 2 / Math.tan(f) / cam.aspect) * 1.06, 19), zf = FOTO.z + d, yf = FOTO.y - .95;
   RUTA_B = [[CORTE, [0, 2, 1.5], [0, 2.4, -14]], [32, [0, 2, -12], [0, 2.7, -30]], [38, [0, 2.1, -26], [0, 6, -44]], [42, [0, 2.4, -32.5], [0, 13, -42]], [46, [0, 3, mezcla(-32.5, zf, .5)], [0, 6, -50]], [FIN, [0, yf, zf], [0, yf, FOTO.z]]];
 }
 function tramo(R, t, k) {
@@ -378,14 +393,15 @@ async function iniciar() {
   renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.xr.enabled = true;
   const tl = new THREE.TextureLoader(), an = renderer.capabilities.getMaxAnisotropy();
   await Promise.all([document.fonts.load('500 40px "Cormorant Garamond"'), document.fonts.load('40px Cinzel')]).catch(() => {});
-  const [tn, tm, foto] = await Promise.all(['relieve-n.webp', 'relieve-m.webp', 'foto.jpg'].map((u) => tl.loadAsync(u)));
+  const [[tn, tm, foto], colosos] = await Promise.all([Promise.all(['relieve-n.webp', 'relieve-m.webp', 'foto.jpg'].map((u) => tl.loadAsync(u))),
+    Promise.all(['faraon.bin', 'reina.bin'].map((u) => fetch(u).then((r) => { if (!r.ok) throw Error(u); return r.arrayBuffer(); }).then(estatua)))]);
   foto.colorSpace = THREE.SRGBColorSpace; foto.anisotropy = an;
   const relieve = (w, h) => { const f = (t) => { const c = t.clone(); c.wrapS = c.wrapT = THREE.RepeatWrapping; c.repeat.set(1 / w, 1 / h); c.anisotropy = Math.min(an, 8); return c; }; return { n: f(tn), m: f(tm) }; };
   const pmrem = new THREE.PMREMGenerator(renderer);
-  const EXT = exterior(pmrem, relieve), INT = interior(pmrem, renderer, relieve, foto, textos);
+  const EXT = exterior(pmrem, relieve, colosos), INT = interior(pmrem, renderer, relieve, foto, textos);
   const cam = new THREE.PerspectiveCamera(48, 1, .1, 2500), rig = new THREE.Group(); rig.add(cam);
   const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: movil ? 2 : 4 });
-  const comp = new EffectComposer(renderer, rt), rp = new RenderPass(EXT, cam), bl = new UnrealBloomPass(new THREE.Vector2(256, 256), .42, .65, 1.0);
+  const comp = new EffectComposer(renderer, rt), rp = new RenderPass(EXT, cam), bl = new UnrealBloomPass(new THREE.Vector2(256, 256), .2, .5, 1.0);
   comp.addPass(rp); comp.addPass(bl); comp.addPass(new OutputPass());
   const medir = () => { const w = innerWidth, h = innerHeight; cam.aspect = w / h; cam.fov = w < h ? 66 : 48; cam.updateProjectionMatrix(); renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); comp.setPixelRatio(dpr); comp.setSize(w, h); rutaInterior(cam); };
   addEventListener('resize', () => !renderer.xr.isPresenting && medir()); medir();
@@ -395,9 +411,10 @@ async function iniciar() {
   const velo = $('velo');
   const mirar = (t) => {
     const int = t >= CORTE; poner(int); const R = int ? RUTA_B : RUTA_A, p = tramo(R, t, 1), l = tramo(R, t, 2);
+    if (Q.has('v')) { const q = Q.get('v').split(',').map(Number); p.fromArray(q); l.fromArray(q, 3); }
     cam.position.copy(p); cam.lookAt(l); cam.rotateOnWorldAxis(V(0, 1, 0), ox); cam.rotateX(oy);
     velo.style.opacity = Math.max(suave(t, CORTE - 1.6, CORTE - .15) * (1 - suave(t, CORTE, CORTE + 1.8)), andando || FIJO !== null ? 1 - suave(t, 0, 1.6) : 0);
-    revela.value = suave(t, 43, 48.5); const f = t >= FIN - .6; if (f !== acaba) { acaba = f; $('final').classList.toggle('ver', f); $('saltar').hidden = f; $('foto2d').hidden = !f; }
+    revela.value = suave(t, 43, 48.5); const f = t >= FIN - .6; if (f !== acaba) { acaba = f; $('final').classList.toggle('ver', f); $('saltar').hidden = f || (!andando && FIJO === null); $('foto2d').hidden = !f; }
   };
   // mirar alrededor
   let pz = null; const cv = $('c');
