@@ -1,0 +1,2 @@
+{"name":"piramide-de-oro","private":true,"type":"module","scripts":{"build":"esbuild main.js --bundle --minify --target=es2020 --outfile=../sitio/app.js"},
+"dependencies":{"three":"0.188.0"},"devDependencies":{"esbuild":"*","@fontsource/noto-sans-egyptian-hieroglyphs":"*","@fontsource/cinzel":"*","@fontsource/cormorant-garamond":"*"}}
