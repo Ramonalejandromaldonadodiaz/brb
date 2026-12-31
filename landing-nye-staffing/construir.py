@@ -42,12 +42,16 @@ CSS = '''<style>
 .caso-captura figcaption strong{display:block;color:var(--bone);font-weight:600}
 .caso-q{margin-top:20px!important;font-size:clamp(23px,2.3vw,32px);line-height:1.35;font-weight:600;letter-spacing:-.015em;margin:0}
 .caso-logo{width:132px;height:auto}
+.caso-vias{display:flex;flex-wrap:wrap;gap:20px 28px}
+.caso-vias p{font-size:15px;color:var(--bone-2);margin-bottom:10px}
+.caso-vias>div+div{padding-left:28px;border-left:1px solid rgba(12,33,64,.18)}
 .caso-fotos{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:36px}
 .caso-fotos img{width:100%;height:auto;border-radius:14px}
 .caso-fotos figcaption{margin-top:10px;font-size:14px;color:var(--bone-3)}
 .caso-dos{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:36px}
 .caso-dos .btn{margin-top:20px}
-@media(max-width:760px){.caso-dos,.caso-fotos{grid-template-columns:1fr}.caso-dos{gap:44px}
+@media(max-width:760px){.caso-vias{flex-direction:column}.caso-vias>div+div{padding:20px 0 0;border-left:0;border-top:1px solid rgba(12,33,64,.18)}
+.caso-dos,.caso-fotos{grid-template-columns:1fr}.caso-dos{gap:44px}
 .caso-tabla thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
 .caso-tabla tr{display:block;padding:16px 0;border-top:1px solid rgba(12,33,64,.14)}
 .caso-tabla tbody th,.caso-tabla td{display:block;border:0;padding:2px 0}
@@ -82,11 +86,11 @@ def cuerpo(l):
     <p class="eyebrow mt-3" data-hero-fade>{t['eyebrow']}</p>
     <h1 class="h1" data-split="words">{t['h1']}</h1>
     <p class="lead" data-hero-fade>{t['lead'].replace('{sitio}', sale('/', NOMBRE, 'hero-texto'))}</p>
-    <div class="row mt-3" data-hero-fade>
-      {sale('/', t['cta1'] + EXT, 'hero-boton', 'btn btn-gold')}
-      {wa(l, SLUG + '-hero', 'btn btn-line', t['cta2'])}
-      <a class="btn btn-ghost" href="#carta">{t['cta3']} <span class="arr" aria-hidden="true">↓</span></a>
+    <div class="caso-vias mt-3" data-hero-fade>
+      <div><p>{t['para1']}</p>{sale('/', t['cta1'] + EXT, 'hero-boton', 'btn btn-gold')}</div>
+      <div><p>{t['para2']}</p>{wa(l, SLUG + '-hero', 'btn btn-line', t['cta2'])}</div>
     </div>
+    <p class="mt-2" data-hero-fade><a class="link" href="#carta">{t['cta3']}</a></p>
     <div class="hero-meta" data-hero-fade>{''.join(f'<div><b>{a}</b>{b}</div>' for a, b in t['meta'])}</div>
   </div>
 </section>

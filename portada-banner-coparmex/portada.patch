@@ -1,0 +1,46 @@
+--- a/index.html
++++ b/index.html
+@@ -601,2 +601,11 @@
+ </style>
++<style>/* banner de la experiencia con botón visible · logo COPARMEX con enlace */
++.entrada .entrada-btn{display:flex;align-items:center;gap:10px;width:max-content;max-width:100%;margin-top:14px;padding:12px 18px;border-radius:10px;background:#fff;color:#0a1020;font-size:16px;font-weight:800;line-height:1.25;letter-spacing:-.01em;transition:background .2s,color .2s}
++.entrada .entrada-btn i{font-style:normal;color:#1346d2}
++.entrada:hover .entrada-btn,.entrada:focus-visible .entrada-btn{background:#1346d2;color:#fff}
++.entrada:hover .entrada-btn i,.entrada:focus-visible .entrada-btn i{color:#fff}
++.entrada:focus-visible{outline:3px solid #1346d2;outline-offset:3px}
++a.sello-cop{text-decoration:none;transition:opacity .2s}a.sello-cop:hover{opacity:.85}a.sello-cop:focus-visible{outline:3px solid #1346d2;outline-offset:3px}
++@media (max-width:760px){.hero-abajo .entrada{height:176px}.entrada span{width:64%}.entrada .entrada-btn{margin-top:10px;padding:11px 14px;font-size:15px}}
++</style>
+ </head>
+@@ -680,6 +689,6 @@
+     <div class="hero-abajo">
+-    <a class="entrada" href="/experiencia/" data-cta="experiencia-hero" data-intro><img src="/assets/portada-20261223/saludo.jpg" alt=""><span>Vivir la experiencia Black Ring<small>Con música, 2 minutos ▸</small></span></a>
++    <a class="entrada" href="/experiencia/" data-cta="experiencia-hero" data-intro><img src="/assets/portada-20261223/saludo.jpg" alt=""><span>Experiencia Black Ring<b class="entrada-btn"><i aria-hidden="true">▶</i>Da clic aquí para vivir la experiencia</b><small>Con música, 2 minutos</small></span></a>
+     <p class="claim in-3">No queremos que tu empresa dependa de nosotros: construimos las soluciones contigo y tu equipo aprende a sostenerlas.</p>
+     <div class="sellos in-4">
+-      <span class="sello sello-cop"><img src="/coparmex.png" alt="Empresa socia COPARMEX Jalisco" width="1667" height="690"></span>
++      <a class="sello sello-cop" href="https://www.coparmexjal.org.mx/" data-cta="coparmex" target="_blank" rel="noopener"><img src="/coparmex.png" alt="Empresa socia COPARMEX Jalisco: visitar su sitio" width="1667" height="690"></a>
+       <span class="sello sello-gp"><img src="/assets/brand/google-partner.webp" alt="Google Partner" width="126" height="120"></span>
+--- a/en/index.html
++++ b/en/index.html
+@@ -601,2 +601,11 @@
+ </style>
++<style>/* banner de la experiencia con botón visible · logo COPARMEX con enlace */
++.entrada .entrada-btn{display:flex;align-items:center;gap:10px;width:max-content;max-width:100%;margin-top:14px;padding:12px 18px;border-radius:10px;background:#fff;color:#0a1020;font-size:16px;font-weight:800;line-height:1.25;letter-spacing:-.01em;transition:background .2s,color .2s}
++.entrada .entrada-btn i{font-style:normal;color:#1346d2}
++.entrada:hover .entrada-btn,.entrada:focus-visible .entrada-btn{background:#1346d2;color:#fff}
++.entrada:hover .entrada-btn i,.entrada:focus-visible .entrada-btn i{color:#fff}
++.entrada:focus-visible{outline:3px solid #1346d2;outline-offset:3px}
++a.sello-cop{text-decoration:none;transition:opacity .2s}a.sello-cop:hover{opacity:.85}a.sello-cop:focus-visible{outline:3px solid #1346d2;outline-offset:3px}
++@media (max-width:760px){.hero-abajo .entrada{height:176px}.entrada span{width:64%}.entrada .entrada-btn{margin-top:10px;padding:11px 14px;font-size:15px}}
++</style>
+ </head>
+@@ -680,6 +689,6 @@
+     <div class="hero-abajo">
+-    <a class="entrada" href="/experiencia/" data-cta="experiencia-hero" data-intro><img src="/assets/portada-20261223/saludo.jpg" alt=""><span>Take the Black Ring experience<small>With music, 2 minutes ▸</small></span></a>
++    <a class="entrada" href="/experiencia/" data-cta="experiencia-hero" data-intro><img src="/assets/portada-20261223/saludo.jpg" alt=""><span>The Black Ring experience<b class="entrada-btn"><i aria-hidden="true">▶</i>Click here to take the experience</b><small>With music, 2 minutes</small></span></a>
+     <p class="claim in-3">We don't want your company to depend on us: we build the solutions with you, and your team learns to sustain them.</p>
+     <div class="sellos in-4">
+-      <span class="sello sello-cop"><img src="/coparmex.png" alt="COPARMEX Jalisco member company" width="1667" height="690"></span>
++      <a class="sello sello-cop" href="https://www.coparmexjal.org.mx/" data-cta="coparmex" target="_blank" rel="noopener"><img src="/coparmex.png" alt="COPARMEX Jalisco member company: visit its site" width="1667" height="690"></a>
+       <span class="sello sello-gp"><img src="/assets/brand/google-partner.webp" alt="Google Partner" width="126" height="120"></span>

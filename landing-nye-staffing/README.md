@@ -21,20 +21,16 @@
 | `/otros-servicios/` | Ejemplo de sitio web | Landing ES |
 | `sitemap-landings.xml`, `llms.txt` | Alta de las dos páginas | Ambas |
 
-**La landing → NYE Staffing:** portada (texto y botón), nueve páginas de servicio en la tabla, calculadora y cotización.
+**La landing → NYE Staffing:** portada (texto y botón), nueve páginas de servicio, ciudades y tarifas en la tabla, calculadora y cotización.
 Son enlaces normales, sin `nofollow`, porque son una referencia editorial. Si algún día hay pago por el enlace, debe llevar `rel="sponsored"`.
 
-**NYE Staffing → Black Ring Business** (lo coloca Luis; hoy no encontramos ninguno en su portada). Basta uno, en "Our Story" o en el pie de la portada:
-
-```html
-<p>Website development by <a href="https://blackringbusiness.com/en/case-studies/nye-staffing/">Black Ring Business</a>, Guadalajara, Mexico.</p>
-```
+**NYE Staffing → Black Ring Business:** propuesta entregada aparte, para revisión de ambas partes. No se ha cambiado nada en su sitio.
 
 ## Qué búsqueda le toca a cada quien
 
 | Búsqueda | Página que debe ganar |
 |---|---|
-| "New York event staffing", "bartender for hire NYC" | nyeventsny.com |
+| "event staffing agency", "New York event staffing" y las de otras ciudades | nyeventsny.com |
 | "NYE Staffing", "NYE Staffing reviews / case study" | nyeventsny.com, con esta landing como segundo resultado |
 | "caso de éxito página web Nueva York", empresa hispana que busca sitio web | Landing ES |
 | "Black Ring Business Guadalajara", "páginas web Guadalajara" | `/` y `/otros-servicios/`, reforzadas por este caso |
@@ -43,12 +39,17 @@ Ninguna posición está garantizada.
 
 ## Publicar
 
-1. Respaldar las ocho páginas o archivos que toca el parche.
-2. Copiar el contenido de `sitio/` a la raíz web.
-3. Desde la raíz: `patch -p1 --dry-run < enlaces-internos.patch` y, si pasa limpio, sin `--dry-run`.
-   El parche se hizo contra el HTML público; si las páginas se generan desde otra fuente, aplicar ahí los mismos cambios.
-4. Search Console: inspeccionar las dos URL y pedir indexación.
-5. Prueba de resultados enriquecidos de Google con ambas URL.
+El sitio es HTML estático servido por nginx. `desplegar-nye.sh` trae todo adentro (base64) y se ejecuta en el servidor:
+
+| Paso | Comando | Qué hace |
+|---|---|---|
+| 1. Revisar | `bash desplegar-nye.sh revision` | Sube las dos páginas con `noindex` y sin enlazarlas |
+| 2. Publicar | `bash desplegar-nye.sh publicar` | Quita `noindex`, respalda ocho archivos y agrega enlaces, sitemap y `llms.txt` |
+| Deshacer | `bash desplegar-nye.sh revertir` | Retira las páginas y los enlaces |
+
+Si no detecta la raíz web, se pasa como segundo argumento. Si una página cambió, se detiene sin tocar nada.
+Tras cambiar textos: `construir.py` y luego `empaquetar.sh`.
+Después de publicar: pedir indexación de ambas URL en Search Console y pasar la prueba de resultados enriquecidos.
 
 ## Medir
 
