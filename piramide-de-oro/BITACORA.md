@@ -36,3 +36,4 @@
 - Se abrió el vano en la cara frontal de la pirámide y se alejó la cámara en vertical para que quepan las estatuas.
 - Probado en Chromium sin GPU: imagen, botones y reinicio. **Sin probar:** fluidez en equipo real, Safari, sonido escuchado y visor.
 - `/vr/` respondía 403 al revisar desde fuera; se desconoce si hay algo dentro. El instalador lista lo que haya y no lo toca.
+- `desplegar-piramide.sh` (raíz de esta carpeta) es el instalador **con marco provisional**, listo para el VPS. La versión con la foto real se genera en `privado/` y nunca se sube.
