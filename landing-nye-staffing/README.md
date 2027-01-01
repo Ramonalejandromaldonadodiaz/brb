@@ -77,6 +77,7 @@ Pasos:
 2. Guardar sus imágenes como `sitio/assets/img/casos/<slug>-{logo,principal,principal-sm,equipo,registro,banquete,sitio,sitio-720}.webp`
    (los tres nombres de la galería se cambian en la ficha).
 3. `python3 construir.py caso_<empresa> casos-es.html casos-en.html`
+   (para otra carpeta, agregar la ruta de salida al final; ejemplo completo en `../landing-todo-en-vending/`)
 4. Agregar los mismos enlaces internos, sitemap y `llms.txt`.
 
 Cada empresa enlaza a su propio caso. No enlazar a todas con todas: Google trata los intercambios masivos de enlaces como spam.

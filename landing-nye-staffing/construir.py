@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Arma la landing (ES y EN) de una empresa de la red con el marco vigente de blackringbusiness.com.
 
-Uso: python3 construir.py caso_nye_staffing casos-es.html casos-en.html
+Uso: python3 construir.py caso_nye_staffing casos-es.html casos-en.html [carpeta-de-salida]
+Secciones opcionales de la ficha: 'carta' (en CASO) y 'crecimiento' (en CASO y textos 'x_*').
 (los HTML son copias de /casos-de-exito/ y /en/case-studies/, de donde se toman cabecera, pie y estilos)
 """
 import html, importlib, json, re, sys
@@ -14,7 +15,7 @@ C, T = _m.CASO, _m.T
 N, SLUG, NOMBRE, FECHA = C['sitio'], C['slug'], C['nombre'], C['fecha']
 U = {'es': f'/casos-de-exito/{SLUG}/', 'en': f'/en/case-studies/{SLUG}/'}
 IMG = f'/assets/img/casos/{SLUG}'
-SALIDA = Path(__file__).parent / 'sitio'
+SALIDA = Path(sys.argv[4]) if len(sys.argv) > 4 else Path(__file__).parent / 'sitio'
 
 def sale(ruta, texto, lugar, clase=''):
     c = f' class="{clase}"' if clase else ''
@@ -64,9 +65,79 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
 try{gtag('event','red_outbound_click',{empresa:a.hostname,ubicacion:a.getAttribute('data-red'),destino:a.pathname,transport_type:'beacon'})}catch(x){}});
 </script>'''
 
+CSS_X = '''<style>
+.crx-num{font-size:clamp(84px,11vw,150px);line-height:.95;font-weight:700;letter-spacing:-.05em;color:#fff;margin:22px 0 6px;font-variant-numeric:tabular-nums}
+.crx{margin:0}
+.crx-graf{display:flex;align-items:flex-end;gap:clamp(28px,6vw,72px);padding:0 8px;min-height:400px}
+.crx-col{flex:1 1 0;max-width:190px}
+.crx-pila{display:flex;flex-direction:column-reverse;gap:2px;border-bottom:1px solid rgba(255,255,255,.35)}
+.crx-pila i{display:block;height:32px;background:#8fa9ff}
+.crx-pila i:last-child{border-radius:4px 4px 0 0}
+.crx-col p{margin:14px 0 0}
+.crx-col b{display:block;font-size:24px;line-height:1.2;color:#fff}
+.crx-col span{font-size:15px;color:#c3cad8}
+.crx figcaption{margin-top:22px;font-size:14px;color:#a3acbd}
+.crx-rep{display:block;margin-top:4px;padding:10px 0;border:0;background:none;color:#fff;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.crx.espera i{opacity:0;transform:translateY(-18px)}
+.crx.anda i{animation:crx .5s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(.25s + var(--n)*.17s)}
+@keyframes crx{from{opacity:0;transform:translateY(-18px)}to{opacity:1;transform:none}}
+@media(max-width:760px){.crx-graf{min-height:340px}.crx-pila i{height:27px}}
+@media(prefers-reduced-motion:reduce){.crx i{animation:none!important;opacity:1!important;transform:none!important}}
+</style>'''
+
+JS_X = '''<script>
+/* Gráfica de crecimiento: sin JavaScript o con movimiento reducido se ve completa. */
+(function(){var f=document.querySelector('[data-crx]');if(!f||!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+var n=document.querySelector('[data-crx-num]'),v=+n.getAttribute('data-crx-num'),b=f.querySelector('.crx-rep'),id=0;
+function anda(){clearInterval(id);f.classList.remove('espera','anda');void f.offsetWidth;f.classList.add('anda');var k=1;n.textContent=k;
+id=setInterval(function(){k++;n.textContent=k;if(k>=v)clearInterval(id)},190)}
+f.classList.add('espera');b.hidden=false;b.addEventListener('click',anda);
+var o=new IntersectionObserver(function(e){if(e[0].isIntersecting){o.disconnect();anda()}},{threshold:.35});o.observe(f)})();
+</script>'''
+
 def cabeza(eb, h, l):
     return (f'<div class="sec-head"><div><p class="eyebrow">{eb}</p><h2 data-split="words">{h}</h2></div>'
             f'<p class="lead" data-reveal>{l}</p></div>')
+
+def carta(l):
+    t = T[l]
+    return f'''<!-- 4. LA CARTA -->
+<section class="sec" id="carta"><div class="wrap split">
+  <a class="caso-carta" href="{C['carta']}.jpg" target="_blank" rel="noopener"><img src="{C['carta']}.webp" width="1600" height="2071" alt="{t['l_alt']}" loading="lazy" decoding="async"></a>
+  <div class="stack">
+    <p class="eyebrow">{t['l_eb']}</p>
+    <h2 data-split="words">{t['l_h']}</h2>
+    <blockquote class="caso-q">“{t['l_q']}”</blockquote>
+    {f'<p class="small">{t["l_o"]}</p>' if t['l_o'] else ''}
+    <p>{t['l_f']}</p>
+    <div class="row"><a class="btn btn-gold" href="{C['carta']}.jpg" target="_blank" rel="noopener">{t['l_b']}{EXT}</a>
+    <a class="btn btn-line" href="/recomendaciones/">{t['l_b2']}{ARR}</a></div>
+  </div>
+</div></section>
+
+'''
+
+def crecimiento(l):
+    """Gráfica animada de dos extremos (inicio y hoy). No dibuja años intermedios porque no hay datos publicados."""
+    t = T[l]; v = C['crecimiento']
+    col = lambda n, a, b: (f'<div class="crx-col"><div class="crx-pila">' + ''.join(f'<i style="--n:{k}"></i>' for k in range(n)) +
+                           f'</div><p><b>{a}</b><span>{b}</span></p></div>')
+    return f'''<!-- CRECIMIENTO -->
+<section class="sec navy" id="crecimiento"><div class="wrap split">
+  <div class="stack">
+    <p class="eyebrow">{t['x_eb']}</p>
+    <h2 data-split="words">{t['x_h']}</h2>
+    <p class="crx-num"><span data-crx-num="{v}">{v}</span>x</p>
+    <p class="lead">{t['x_l']}</p>
+    <p class="small">{t['x_n']}</p>
+  </div>
+  <figure class="crx" data-crx>
+    <div class="crx-graf" role="img" aria-label="{t['x_alt']}">{col(1, '1x', t['x_a'])}{col(v, f'{v}x', t['x_b'])}</div>
+    <figcaption>{t['x_cap']} <button type="button" class="crx-rep" hidden>{t['x_rep']}</button></figcaption>
+  </figure>
+</div></section>
+
+'''
 
 def cuerpo(l):
     t = T[l]
@@ -82,7 +153,7 @@ def cuerpo(l):
     <nav aria-label="Breadcrumb" data-hero-fade><ol class="crumbs">
       <li><a href="{t['home']}">{t['inicio']}</a></li><li><a href="{t['casos_url']}">{t['casos']}</a></li><li><span aria-current="page">{NOMBRE}</span></li>
     </ol></nav>
-    <img class="caso-logo mt-3" src="{IMG}-logo.webp" width="{C['logo'][0]}" height="{C['logo'][1]}" alt="{NOMBRE}" data-hero-fade>
+    <img class="caso-logo mt-3"{f' style="width:{C["logo_ancho"]}px"' if 'logo_ancho' in C else ''} src="{IMG}-logo.webp" width="{C['logo'][0]}" height="{C['logo'][1]}" alt="{NOMBRE}" data-hero-fade>
     <p class="eyebrow mt-3" data-hero-fade>{t['eyebrow']}</p>
     <h1 class="h1" data-split="words">{t['h1']}</h1>
     <p class="lead" data-hero-fade>{t['lead'].replace('{sitio}', sale('/', NOMBRE, 'hero-texto'))}</p>
@@ -90,12 +161,12 @@ def cuerpo(l):
       <div><p>{t['para1']}</p>{sale('/', t['cta1'] + EXT, 'hero-boton', 'btn btn-gold')}</div>
       <div><p>{t['para2']}</p>{wa(l, SLUG + '-hero', 'btn btn-line', t['cta2'])}</div>
     </div>
-    <p class="mt-2" data-hero-fade><a class="link" href="#carta">{t['cta3']}</a></p>
+    <p class="mt-2" data-hero-fade><a class="link" href="#{t.get('cta3_a', 'carta')}">{t['cta3']}</a></p>
     <div class="hero-meta" data-hero-fade>{''.join(f'<div><b>{a}</b>{b}</div>' for a, b in t['meta'])}</div>
   </div>
 </section>
 
-<!-- 2. QUIÉN ES -->
+{crecimiento(l) if C.get('crecimiento') else ''}<!-- 2. QUIÉN ES -->
 <section class="sec" id="empresa"><div class="wrap">
   {cabeza(t['q_eb'], t['q_h'], t['q_l'])}
   <div class="caso-fotos">{''.join(f'<figure><img src="{IMG}-{a}.webp" width="960" height="720" alt="{c}" loading="lazy" decoding="async"><figcaption>{b}</figcaption></figure>' for a, b, c in t['fotos'])}</div>
@@ -114,21 +185,7 @@ def cuerpo(l):
   </div>
 </div></section>
 
-<!-- 4. LA CARTA -->
-<section class="sec" id="carta"><div class="wrap split">
-  <a class="caso-carta" href="{C['carta']}.jpg" target="_blank" rel="noopener"><img src="{C['carta']}.webp" width="1600" height="2071" alt="{t['l_alt']}" loading="lazy" decoding="async"></a>
-  <div class="stack">
-    <p class="eyebrow">{t['l_eb']}</p>
-    <h2 data-split="words">{t['l_h']}</h2>
-    <blockquote class="caso-q">“{t['l_q']}”</blockquote>
-    {f'<p class="small">{t["l_o"]}</p>' if t['l_o'] else ''}
-    <p>{t['l_f']}</p>
-    <div class="row"><a class="btn btn-gold" href="{C['carta']}.jpg" target="_blank" rel="noopener">{t['l_b']}{EXT}</a>
-    <a class="btn btn-line" href="/recomendaciones/">{t['l_b2']}{ARR}</a></div>
-  </div>
-</div></section>
-
-<!-- 5. GUÍA PARA PEDIR PERSONAL -->
+{carta(l) if C.get('carta') else ''}<!-- 5. GUÍA PARA PEDIR PERSONAL -->
 <section class="sec navy" id="guia"><div class="wrap">
   {cabeza(t['g_eb'], t['g_h'], t['g_l'])}
   <div class="grid-3" data-stagger>{''.join(f'<article class="card"><h3>{a}</h3><p>{b}</p></article>' for a, b in t['g'])}</div>
@@ -197,7 +254,7 @@ def construir(l, plantilla):
         s = uno(s, r"var q=new URLSearchParams\(location\.search\)\.get\('lang'\);l=.*?\}catch\(e\)\{\}", "l='es';localStorage.setItem('brb-lang','es')}catch(e){}")
     s = uno(s, r'<body [^>]*>', f'<body data-page="casos" data-title-{l}="{t["title"]}">')
     s = uno(s, r'<main id="main">.*?</main>', cuerpo(l))
-    s = s.replace('</head>', CSS + '\n</head>', 1).replace('</body>', JS + '\n</body>', 1)
+    s = s.replace('</head>', CSS + (CSS_X if C.get('crecimiento') else '') + '\n</head>', 1).replace('</body>', JS + (JS_X if C.get('crecimiento') else '') + '\n</body>', 1)
     f = SALIDA / U[l].strip('/') / 'index.html'
     f.parent.mkdir(parents=True, exist_ok=True); f.write_text(s, encoding='utf-8')
     print(f, len(s))
